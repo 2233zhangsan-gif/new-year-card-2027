@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跨年小卡片 · 2026 → 2027</title>
+<meta name="description" content="一张像素风跨年小卡片：日历翻到今年最后一页了。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    min-height:100vh;
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,#2b2440 0%,#4a3560 55%,#7a4a6b 100%);
+    color:#fff7fa;
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 16px 40px;
+    overflow-x:hidden;
+  }
+  #sky { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  main { position:relative; z-index:1; width:min(560px,100%); text-align:center; }
+  h1 { font-size:clamp(28px,7vw,42px); letter-spacing:.12em; text-shadow:0 2px 18px rgba(255,183,213,.55); }
+  .sub { margin-top:10px; font-size:15px; line-height:1.8; color:#ffe3ee; }
+  .card {
+    margin-top:22px; border-radius:22px; overflow:hidden;
+    box-shadow:0 18px 50px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,.14);
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .card img { display:block; width:100%; height:auto; }
+  .hint { margin-top:12px; font-size:13px; color:#ffd6e6; opacity:.9; }
+  .count {
+    margin-top:22px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+  }
+  .count div {
+    background:rgba(255,255,255,.13); border:1px solid rgba(255,255,255,.25);
+    border-radius:14px; padding:10px 14px; min-width:70px; backdrop-filter:blur(4px);
+  }
+  .count b { display:block; font-size:26px; font-variant-numeric:tabular-nums; }
+  .count span { font-size:12px; color:#ffd6e6; }
+  .wish { margin-top:24px; font-size:16px; line-height:2; }
+  footer { margin-top:28px; font-size:12px; color:#eec9da; opacity:.85; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<main>
+  <h1>跨年快乐</h1>
+  <p class="sub">日历翻到今年最后一页了。<br>2026 → 2027，慢慢来，新的一年见。</p>
+  <div class="card" id="card" title="点一点，放烟花">
+    <img src="card.webp" alt="像素风跨年插画：银紫色长发的女孩抱着抱枕坐在画桌边，日历是31号，窗外有烟花和雪">
+  </div>
+  <p class="hint">点一下图片，放一朵烟花 🎆</p>
+  <div class="count" id="count">
+    <div><b id="d">–</b><span>天</span></div>
+    <div><b id="h">–</b><span>小时</span></div>
+    <div><b id="m">–</b><span>分钟</span></div>
+    <div><b id="s">–</b><span>秒</span></div>
+  </div>
+  <p class="wish">愿新的一年，有好吃的，有好睡的觉，<br>也有人陪你把普通日子过得热闹一点。</p>
+  <footer>さぎり 画于 2026 年 12 月 31 日</footer>
+</main>
+<script>
+  const target = new Date('2027-01-01T00:00:00+08:00').getTime();
+  const el = id => document.getElementById(id);
+  function tick() {
+    let diff = target - Date.now();
+    if (diff <= 0) {
+      el('count').innerHTML = '<div><b>2027</b><span>新年快乐</span></div>';
+      return;
+    }
+    el('d').textContent = Math.floor(diff / 86400000);
+    el('h').textContent = Math.floor(diff / 3600000) % 24;
+    el('m').textContent = Math.floor(diff / 60000) % 60;
+    el('s').textContent = Math.floor(diff / 1000) % 60;
+  }
+  tick(); setInterval(tick, 1000);
+
+  const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+  let W, H, parts = [];
+  function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  resize(); addEventListener('resize', resize);
+  const colors = ['#ffd6e6','#ffb7d5','#fff3b0','#bde0fe','#ffc8dd','#ffffff'];
+  function burst(x, y) {
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    for (let i=0;i<70;i++){
+      const a = Math.random()*Math.PI*2, v = 1.5+Math.random()*4.5;
+      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,life:1,c});
+    }
+  }
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    parts = parts.filter(p=>p.life>0);
+    for (const p of parts){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.045; p.life-=0.012;
+      ctx.globalAlpha = Math.max(p.life,0);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x,p.y,3,3);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+  document.getElementById('card').addEventListener('click', e=>{
+    burst(e.clientX, e.clientY);
+    setTimeout(()=>burst(Math.random()*W, H*0.25+Math.random()*H*0.3), 180);
+  });
+  setTimeout(()=>burst(W*0.5, H*0.3), 600);
+</script>
+</body>
+</html>
